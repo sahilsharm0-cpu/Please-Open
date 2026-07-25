@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekend Invitation ❤️ - Chapter 2</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;height:100vh;overflow:hidden;background:linear-gradient(135deg,#FFD6E8,#FFEAF4,#FFD6E8);background-size:300% 300%;animation:bg 12s ease infinite}
+@keyframes bg{50%{background-position:100% 50%}}
+.stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.8s}
+.stage.active{opacity:1;pointer-events:auto}
+.glass{width:min(92vw,760px);padding:48px;border-radius:28px;background:rgba(255,255,255,.22);backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.15);text-align:center;color:#333;position:relative}
+h1{font-size:58px}h2{color:#ff4b7d;margin:12px 0}p{line-height:1.7}
+button{margin-top:24px;padding:14px 34px;border:none;border-radius:40px;background:#ff4b7d;color:#fff;font-size:18px;cursor:pointer;transition:.3s}
+button:hover{transform:translateY(-2px) scale(1.04)}
+.secondary{background:#888}
+#typing{min-height:120px;font-size:30px;font-weight:bold;color:#ff4b7d;border-right:3px solid #ff4b7d;animation:blink .7s infinite}
+@keyframes blink{50%{border-color:transparent}}
+.hearts span,.burst{position:absolute;color:#ff4b7d}
+.hearts span{bottom:-30px;animation:float linear infinite;color:#ff4b7d22}
+@keyframes float{to{transform:translateY(-120vh)}}
+.optionWrap{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);opacity:0;color:#666;transition:.5s}
+.calendar{font-size:34px;color:#ff4b7d}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+</style></head><body>
+<div class="hearts" id="hearts"></div>
+<section class="stage active" id="introStage"><div class="glass">
+<div id="loading"><h1>💻</h1><h2>Initializing...</h2><p>Finding the cutest person... ❤️</p><button id="start">Start</button></div>
+<div id="intro" style="display:none"><div id="typing"></div><button id="cont" style="display:none">Continue ➜</button></div>
+</div></section>
+<section class="stage" id="question"><div class="glass" id="qCard">
+<h2>✨</h2><h1 style="font-size:42px;color:#ff4b7d">Can we plan something special this weekend?</h1>
+<div class="optionWrap"><button id="yes">💖 Yes</button><button id="no" class="secondary">☹️ No</button></div>
+<div id="toast">☹️ No worries. We'll leave the answer here for now.</div>
+</div></section>
+<section class="stage" id="calendar"><div class="glass">
+<div class="calendar">📅 When are you free?</div>
+<p style="margin:16px 0 22px">Choose a date that works for you.</p>
+<input id="datePick" type="date" style="padding:14px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.35);backdrop-filter:blur(12px);font-size:18px">
+<br><button id="dateContinue" disabled style="opacity:.5">Continue ❤️</button>
+<div id="foodStage" style="display:none;margin-top:30px">
+<h2>One more thing... ❤️</h2>
+<h3 style="margin:10px 0">What should we enjoy together?</h3>
+<p>Choose as many as you like 😋</p>
+<div id="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:20px">
+</div>
+<div id="foodMsg" style="opacity:0;transition:.35s;color:#ff4b7d;margin-top:14px">Let's choose at least one delicious treat 😋❤️</div>
+<button id="foodContinue">Continue Our Plan ❤️</button>
+</div>
+<div id="prep" style="display:none;font-size:28px;margin-top:30px">Preparing our little meet... ❤️</div>
+</div></section>
+
+<section class="stage" id="stage4"><div class="glass">
+<div id="scene1">
+<h2>❤️ Our Little Plan</h2>
+<p><strong>📅 Date</strong></p>
+<p id="summaryDate"></p>
+<p><strong>🍽️ Food</strong></p>
+<div id="summaryFoods"></div>
+<button id="planContinue">Continue ❤️</button>
+</div>
+<div id="scene2" style="display:none">
+<div style="font-size:90px">✉️</div>
+<h2>A little surprise...</h2>
+<button id="openEnvelope">Open ❤️</button>
+</div>
+<div id="scene3" style="display:none">
+<div style="background:#fff;padding:30px;border-radius:18px;color:#333">
+<h2>For You ❤️</h2>
+<p>I can't wait to spend this special day with you.</p>
+<p>Thank you for saying yes.</p>
+</div>
+<button id="finalContinue">One Last Thing ❤️</button>
+</div>
+<div id="scene4" style="display:none">
+<h1>❤️</h1>
+<h2>See You Soon!</h2>
+<p>Our little meet is officially planned.</p>
+</div>
+</div></section>
+
+<script>
+for(let i=0;i<22;i++){let s=document.createElement('span');s.textContent='❤';s.style.left=Math.random()*100+'%';s.style.animationDuration=(8+Math.random()*8)+'s';document.getElementById('hearts').appendChild(s);}
+const lines=["Hello... ❤️","I have something to ask you...","Promise you won't laugh? 😊"];let l=0,c=0;
+start.onclick=()=>{loading.style.display='none';intro.style.display='block';type()};
+function type(){typing.textContent='';c=0;(function w(){if(c<lines[l].length){typing.textContent+=lines[l][c++];setTimeout(w,45)}else if(l<lines.length-1){l++;setTimeout(type,700)}else cont.style.display='inline-block'})()}
+cont.onclick=()=>{introStage.classList.remove('active');setTimeout(()=>question.classList.add('active'),450)}
+no.onclick=()=>{toast.style.opacity=1;setTimeout(()=>toast.style.opacity=0,1500)}
+yes.onclick=()=>{
+const card=document.getElementById('qCard');
+for(let i=0;i<18;i++){let h=document.createElement('div');h.className='burst';h.textContent='❤';h.style.left='50%';h.style.top='50%';let a=Math.random()*Math.PI*2,r=120+Math.random()*60;h.style.setProperty('--x',Math.cos(a)*r+'px');h.style.setProperty('--y',Math.sin(a)*r+'px');h.style.animation='pop .7s forwards';card.appendChild(h);setTimeout(()=>h.remove(),700);}
+setTimeout(()=>{question.classList.remove('active');calendar.classList.add('active')},700);
+}
+
+const foods=["Kulhad Chai","Samosa Chaat","Chole Kulche","Bhalla Papdi","Gol Gappa"];
+const datePick=document.getElementById("datePick");
+const dateBtn=document.getElementById("dateContinue");
+const foodStage=document.getElementById("foodStage");
+const cards=document.getElementById("cards");
+const foodMsg=document.getElementById("foodMsg");
+const prep=document.getElementById("prep");
+const selected=new Set();
+foods.forEach(f=>{
+ let d=document.createElement("div");
+ d.textContent=f;
+ d.style.cssText="padding:22px;border-radius:22px;background:rgba(255,255,255,.22);backdrop-filter:blur(18px);box-shadow:0 12px 28px rgba(0,0,0,.12);cursor:pointer;transition:.25s;min-height:120px;display:flex;align-items:center;justify-content:center;font-weight:bold";
+ d.onmouseenter=()=>{d.style.transform="translateY(-6px) scale(1.03)";d.style.boxShadow="0 0 22px rgba(255,105,180,.45)"}
+ d.onmouseleave=()=>{if(!selected.has(f)){d.style.transform="";d.style.boxShadow="0 12px 28px rgba(0,0,0,.12)"}}
+ d.onclick=()=>{
+   if(selected.has(f)){selected.delete(f);d.textContent=f;d.style.background="rgba(255,255,255,.22)"}
+   else{selected.add(f);d.textContent="❤️ Selected\n"+f;d.style.background="rgba(255,192,203,.28)"}
+ };
+ cards.appendChild(d);
+});
+datePick.oninput=()=>{dateBtn.disabled=!datePick.value;dateBtn.style.opacity=datePick.value?"1":".5";}
+dateBtn.onclick=()=>{foodStage.style.display="block";dateBtn.style.display="none";datePick.style.display="none";}
+foodContinue.onclick=()=>{
+ if(selected.size===0){foodMsg.style.opacity=1;setTimeout(()=>foodMsg.style.opacity=0,1800);return;}
+ document.body.style.transition="background .8s";
+ document.body.style.background="#000";
+ foodStage.style.display="none";
+ prep.style.display="block";
+ setTimeout(()=>{
+   calendar.classList.remove("active");
+   prep.style.display="none";
+   stage4.classList.add("active");
+   document.body.style.background="linear-gradient(135deg,#FFD6E8,#FFEAF4,#FFD6E8)";
+   summaryDate.textContent=datePick.value;
+   summaryFoods.innerHTML="";
+   selected.forEach(f=>{let p=document.createElement("div");p.textContent="• "+f;summaryFoods.appendChild(p);});
+ },1000);
+}
+
+planContinue.onclick=()=>{
+scene1.style.display="none";
+scene2.style.display="block";
+}
+openEnvelope.onclick=()=>{
+scene2.style.display="none";
+scene3.style.display="block";
+}
+finalContinue.onclick=()=>{
+scene3.style.display="none";
+scene4.style.display="block";
+}
+
+
+</script></body></html>
